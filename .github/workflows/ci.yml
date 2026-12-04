@@ -1,0 +1,53 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root123
+          MARIADB_DATABASE: escudo_digital_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring
+
+      - name: Revisar sintaxis de todos los archivos PHP
+        run: find public prototipo -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Levantar el servidor de PHP
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: root123
+          DB_NAME: escudo_digital_db
+          APP_KEY: clave-de-integracion-continua-0123456789
+          SETUP_TOKEN: token-ci
+        run: |
+          php -S 127.0.0.1:8000 -t public > php.log 2>&1 &
+          sleep 2
+
+      - name: Prueba de humo de los flujos principales
+        env:
+          BASE_URL: http://127.0.0.1:8000
+          SETUP_TOKEN: token-ci
+        run: |
+          # El servidor integrado de PHP no lee .htaccess; esa revisión se omite aquí.
+          sed -i '/6. Protección de archivos/,/schema.sql no es descargable/d' tests/smoke_test.sh
+          bash tests/smoke_test.sh
