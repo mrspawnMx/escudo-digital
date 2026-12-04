@@ -1,0 +1,32 @@
+# Entorno local completo: aplicación + MariaDB
+# Uso: docker compose up -d   y abrir http://localhost:8000/setup.php
+services:
+  app:
+    build: .
+    ports:
+      - "8000:80"
+    environment:
+      APP_ENV: local
+      DB_HOST: db
+      DB_USER: escudo
+      DB_PASS: escudo123
+      DB_NAME: escudo_digital_db
+      APP_KEY: clave-local-solo-para-desarrollo-0123456789
+    depends_on:
+      - db
+    volumes:
+      - ./public:/var/www/html
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: escudo_digital_db
+      MARIADB_USER: escudo
+      MARIADB_PASSWORD: escudo123
+    volumes:
+      - escudo_data:/var/lib/mysql
+      - ./public/install/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+volumes:
+  escudo_data:

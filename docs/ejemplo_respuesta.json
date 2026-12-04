@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "id": "UUID-GENERADO-POR-EL-SERVIDOR",
+  "risk": "medio",
+  "score": 55,
+  "domain": null,
+  "indicators": [
+    "Lenguaje de urgencia",
+    "Amenaza de bloqueo o sanción",
+    "Solicitud de credenciales o códigos"
+  ],
+  "recommendation": "Revisa remitente, dominio y solicitudes antes de continuar.",
+  "saved": true
+}
