@@ -1,0 +1,54 @@
+name: Despliegue a InfinityFree
+
+# Cada push a main (o un lanzamiento manual) publica la carpeta public/ en el hosting.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: despliegue-produccion
+  cancel-in-progress: true
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    environment: produccion
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar sintaxis PHP antes de publicar
+        run: find public -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Generar config.local.php a partir de los secretos
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          APP_KEY: ${{ secrets.APP_KEY }}
+          SETUP_TOKEN: ${{ secrets.SETUP_TOKEN }}
+        run: |
+          php -r '
+            $config = ["APP_ENV" => "production"];
+            foreach (["DB_HOST","DB_PORT","DB_USER","DB_PASS","DB_NAME","APP_KEY","SETUP_TOKEN"] as $key) {
+                $value = getenv($key);
+                if ($value !== false && $value !== "") { $config[$key] = $value; }
+            }
+            file_put_contents("public/config.local.php", "<?php\nreturn " . var_export($config, true) . ";\n");
+          '
+
+      - name: Subir archivos por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          local-dir: ./public/
+          server-dir: /htdocs/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            config.local.example.php
