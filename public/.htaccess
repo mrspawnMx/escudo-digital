@@ -1,0 +1,28 @@
+# Escudo Digital - reglas de Apache
+Options -Indexes
+DirectoryIndex index.php
+
+# Archivos que nunca deben descargarse desde el navegador
+<FilesMatch "^(config\.local\.php|functions\.php|config\.php)$|\.(sql|md|log|ini)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "same-origin"
+</IfModule>
+
+# Forzar HTTPS: quita el "#" de las líneas siguientes cuando el certificado SSL del hosting esté activo
+# <IfModule mod_rewrite.c>
+#     RewriteEngine On
+#     RewriteCond %{HTTPS} off
+#     RewriteCond %{HTTP:X-Forwarded-Proto} !https
+#     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+#     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
