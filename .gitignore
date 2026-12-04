@@ -1,0 +1,9 @@
+# Configuración con contraseñas: nunca se sube al repositorio
+public/config.local.php
+.env
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
