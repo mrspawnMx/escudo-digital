@@ -18,11 +18,10 @@ DirectoryIndex index.php
     Header set Referrer-Policy "same-origin"
 </IfModule>
 
-# Forzar HTTPS: quita el "#" de las líneas siguientes cuando el certificado SSL del hosting esté activo
-# <IfModule mod_rewrite.c>
-#     RewriteEngine On
-#     RewriteCond %{HTTPS} off
-#     RewriteCond %{HTTP:X-Forwarded-Proto} !https
-#     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
-#     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# </IfModule>
+
+     RewriteEngine On
+     RewriteCond %{HTTPS} off
+     RewriteCond %{HTTP:X-Forwarded-Proto} !https
+     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+ </IfModule>
