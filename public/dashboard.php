@@ -6,10 +6,14 @@ $userId = current_user_id();
 
 // Operaciones del módulo «Mis reportes» (actualizar y eliminar) y borrado de análisis propios.
 // El alta del reporte se hace desde el formulario de abajo, que llama a api.php.
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$postAction = (string)($_POST['action'] ?? '');
+
+// Solo se procesan las acciones propias de esta página; cualquier otro POST
+// (por ejemplo, un formulario reenviado tras una redirección) muestra la página normal.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($postAction, ['report_update', 'report_delete', 'analysis_delete'], true)) {
     try {
         verify_csrf();
-        $action = $_POST['action'] ?? '';
+        $action = $postAction;
 
         if ($action === 'report_update') {
             $reportId = (int)($_POST['id'] ?? 0);
