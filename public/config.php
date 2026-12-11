@@ -1,10 +1,4 @@
 <?php
-// Configuración de Escudo Digital.
-// Orden de lectura: variables de entorno del servidor, después el archivo .env
-// de la raíz del proyecto (solo en el equipo de desarrollo), después
-// config.local.php (lo genera el flujo de despliegue) y al final los valores de
-// desarrollo local. Ni .env ni config.local.php se suben al repositorio.
-
 function env_value(string $key, ?string $default = null): ?string
 {
     static $local = null;
