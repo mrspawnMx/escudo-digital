@@ -9,8 +9,8 @@ Proyecto integrador de **Ingeniería de Software II** y **Bases de Datos** · Un
 
 ## Integrantes
 
-| Integrante | Matrícula |
-|---|---|
+| Integrante
+|---|
 | Mauricio Rodolfo González Salmeron
 | Julián Alejandro Apis Hernández
 
