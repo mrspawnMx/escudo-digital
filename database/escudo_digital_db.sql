@@ -307,11 +307,6 @@ START TRANSACTION;
     SELECT COUNT(*) AS analisis_anonimizados FROM analisis WHERE usuario_id IS NULL AND visitante_hash IS NULL;
 ROLLBACK;
 
--- Ejemplos de lo que la base de datos rechaza (descomentar para probar):
--- INSERT INTO encuestas_satisfaccion (usuario_id, calificacion) VALUES (1, 9);   -- error 4025: viola ck_encuestas_calificacion
--- INSERT INTO usuarios (nombre, email, password_hash) VALUES ('Ana', 'lucia.hernandez@correo-prueba.mx', 'x');  -- error 1062: correo duplicado
--- DELETE FROM indicadores WHERE id = 3;                                          -- error 1451: el indicador ya se usó (RESTRICT)
-
 -- ----------------------------------------------------------------------------
 -- 3. VISTAS
 -- ----------------------------------------------------------------------------
