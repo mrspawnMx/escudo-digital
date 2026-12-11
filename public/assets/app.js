@@ -110,6 +110,8 @@ if (reportForm) {
             });
             showAlert(alertBox, data.message, 'success');
             reportForm.reset();
+            // Recarga para que el reporte aparezca en «Mis reportes».
+            setTimeout(() => window.location.reload(), 900);
         } catch (error) {
             showAlert(alertBox, error.message);
         } finally {

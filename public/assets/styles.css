@@ -510,3 +510,27 @@ th {
     cursor: wait;
     transform: none;
 }
+
+
+/* Módulo «Mis reportes» y página de reportes del centro de control */
+.inline-form { display: inline-block; margin: 0; }
+.danger-ghost { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+.danger-ghost:hover { background: #fdecea; }
+.edit-box { display: inline-block; margin-right: 6px; vertical-align: top; }
+.edit-box > summary { list-style: none; cursor: pointer; display: inline-block; }
+.edit-box > summary::-webkit-details-marker { display: none; }
+.edit-box[open] { display: block; margin-bottom: 8px; min-width: 260px; }
+.edit-box[open] form { margin-top: 8px; }
+.report-text { max-width: 360px; white-space: normal; }
+.status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600; }
+.status.pendiente { background: #fff4e5; color: #9a5b00; }
+.status.revisando { background: #e8f1fd; color: #1f4e79; }
+.status.cerrado { background: #e8f6ee; color: #1e7a46; }
+.report-grid { display: grid; gap: 20px; }
+.bar-cell { min-width: 160px; }
+.bar { height: 10px; border-radius: 6px; background: #1f4e79; }
+.bar-track { background: #e6edf5; border-radius: 6px; overflow: hidden; }
+.sql-note { font-size: .82rem; color: #5a6b7d; margin-top: 8px; }
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-row .bar-track { flex: 1; }
+.bar-row span { min-width: 42px; font-variant-numeric: tabular-nums; }

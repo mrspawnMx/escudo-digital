@@ -3,6 +3,67 @@ require_once __DIR__ . '/functions.php';
 require_user();
 
 $userId = current_user_id();
+
+// Operaciones del módulo «Mis reportes» (actualizar y eliminar) y borrado de análisis propios.
+// El alta del reporte se hace desde el formulario de abajo, que llama a api.php.
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        verify_csrf();
+        $action = $_POST['action'] ?? '';
+
+        if ($action === 'report_update') {
+            $reportId = (int)($_POST['id'] ?? 0);
+            $text = trim((string)($_POST['mensaje'] ?? ''));
+            $length = text_length($text);
+
+            if ($length < 5 || $length > 500) {
+                throw new RuntimeException('El comentario debe tener entre 5 y 500 caracteres.');
+            }
+
+            // Solo el dueño puede editarlo y solo mientras nadie lo ha revisado.
+            $stmt = db()->prepare(
+                "UPDATE reportes SET mensaje = ?
+                 WHERE id = ? AND usuario_id = ? AND estado = 'pendiente'"
+            );
+            $stmt->bind_param('sii', $text, $reportId, $userId);
+            $stmt->execute();
+            $_SESSION['flash'] = $stmt->affected_rows > 0
+                ? ['success', 'Reporte actualizado.']
+                : ['danger', 'Ese reporte ya no se puede editar.'];
+
+        } elseif ($action === 'report_delete') {
+            $reportId = (int)($_POST['id'] ?? 0);
+            $stmt = db()->prepare(
+                "DELETE FROM reportes
+                 WHERE id = ? AND usuario_id = ? AND estado = 'pendiente'"
+            );
+            $stmt->bind_param('ii', $reportId, $userId);
+            $stmt->execute();
+            $_SESSION['flash'] = $stmt->affected_rows > 0
+                ? ['success', 'Reporte eliminado.']
+                : ['danger', 'Ese reporte ya no se puede eliminar.'];
+
+        } elseif ($action === 'analysis_delete') {
+            $analysisId = (string)($_POST['id'] ?? '');
+            // ON DELETE CASCADE borra sus indicadores; reportes y encuestas quedan con analisis_id = NULL.
+            $stmt = db()->prepare('DELETE FROM analisis WHERE id = ? AND usuario_id = ?');
+            $stmt->bind_param('si', $analysisId, $userId);
+            $stmt->execute();
+            $_SESSION['flash'] = $stmt->affected_rows > 0
+                ? ['success', 'Análisis eliminado de tu historial.']
+                : ['danger', 'No se encontró ese análisis.'];
+        }
+    } catch (RuntimeException $ex) {
+        $_SESSION['flash'] = ['danger', $ex->getMessage()];
+    }
+
+    header('Location: dashboard.php');
+    exit;
+}
+
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+
 $stmt = db()->prepare(
     'SELECT id, tipo, dominio, puntuacion, creado_en
      FROM analisis
@@ -13,6 +74,16 @@ $stmt = db()->prepare(
 $stmt->bind_param('i', $userId);
 $stmt->execute();
 $analyses = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+$stmt = db()->prepare(
+    'SELECT id, analisis_id, mensaje, estado, creado_en
+     FROM reportes
+     WHERE usuario_id = ?
+     ORDER BY creado_en DESC'
+);
+$stmt->bind_param('i', $userId);
+$stmt->execute();
+$myReports = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 <!doctype html>
 <html lang="es">
@@ -40,14 +111,16 @@ $analyses = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         </div>
     </div>
 
+    <?php if ($flash): ?><div class="alert <?= e($flash[0]) ?>"><?= e($flash[1]) ?></div><?php endif; ?>
+
     <section class="panel">
         <div class="panel-head"><h2>Historial reciente</h2><span><?= count($analyses) ?> registros</span></div>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Fecha</th><th>Tipo</th><th>Dominio</th><th>Puntuación</th><th>Riesgo</th><th>ID</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Dominio</th><th>Puntuación</th><th>Riesgo</th><th>ID</th><th></th></tr></thead>
                 <tbody>
                 <?php if (!$analyses): ?>
-                    <tr><td colspan="6" class="empty">Todavía no tienes análisis guardados.</td></tr>
+                    <tr><td colspan="7" class="empty">Todavía no tienes análisis guardados.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($analyses as $row): $risk = risk_level((int)$row['puntuacion']); ?>
                     <tr>
@@ -57,6 +130,59 @@ $analyses = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                         <td><strong><?= (int)$row['puntuacion'] ?></strong></td>
                         <td><span class="risk <?= e($risk) ?>"><?= e(risk_label($risk)) ?></span></td>
                         <td class="mono small-text"><?= e($row['id']) ?></td>
+                        <td>
+                            <form method="post" class="inline-form" onsubmit="return confirm('¿Eliminar este análisis de tu historial?');">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="analysis_delete">
+                                <input type="hidden" name="id" value="<?= e($row['id']) ?>">
+                                <button class="button small danger-ghost" type="submit">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><h2>Mis reportes</h2><span><?= count($myReports) ?> registros</span></div>
+        <p class="muted">Mientras un reporte siga pendiente puedes corregir el comentario o eliminarlo. Cuando el centro de control lo revisa ya no se modifica.</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Fecha</th><th>Comentario</th><th>Análisis</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                <?php if (!$myReports): ?>
+                    <tr><td colspan="5" class="empty">Todavía no has enviado reportes.</td></tr>
+                <?php endif; ?>
+                <?php foreach ($myReports as $rep): $editable = $rep['estado'] === 'pendiente'; ?>
+                    <tr>
+                        <td><?= e($rep['creado_en']) ?></td>
+                        <td class="report-text"><?= e($rep['mensaje']) ?></td>
+                        <td class="mono small-text"><?= e($rep['analisis_id'] ? substr($rep['analisis_id'], 0, 8) . '…' : 'Sin relacionar') ?></td>
+                        <td><span class="status <?= e($rep['estado']) ?>"><?= e(ucfirst($rep['estado'])) ?></span></td>
+                        <td>
+                            <?php if ($editable): ?>
+                                <details class="edit-box">
+                                    <summary class="button small ghost">Editar</summary>
+                                    <form method="post" class="stack-form">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="report_update">
+                                        <input type="hidden" name="id" value="<?= (int)$rep['id'] ?>">
+                                        <textarea name="mensaje" rows="3" minlength="5" maxlength="500" required><?= e($rep['mensaje']) ?></textarea>
+                                        <button class="button small primary" type="submit">Guardar cambios</button>
+                                    </form>
+                                </details>
+                                <form method="post" class="inline-form" onsubmit="return confirm('¿Eliminar este reporte?');">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="report_delete">
+                                    <input type="hidden" name="id" value="<?= (int)$rep['id'] ?>">
+                                    <button class="button small danger-ghost" type="submit">Eliminar</button>
+                                </form>
+                            <?php else: ?>
+                                <span class="muted small-text"><?= $rep['estado'] === 'cerrado' ? 'Atendido por el centro de control' : 'En revisión por el centro de control' ?></span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

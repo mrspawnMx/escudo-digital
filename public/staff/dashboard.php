@@ -78,7 +78,7 @@ $users = db()->query(
 <header class="tech-header">
     <div class="container nav-wrap">
         <strong>Escudo Digital · Centro de control</strong>
-        <nav><span><?= e($_SESSION['tech_name'] ?? '') ?></span><a class="button small ghost-light" href="logout.php">Cerrar sesión</a></nav>
+        <nav><span><?= e($_SESSION['tech_name'] ?? '') ?></span><a class="button small ghost-light" href="reportes.php">Reportes</a><a class="button small ghost-light" href="logout.php">Cerrar sesión</a></nav>
     </div>
 </header>
 
