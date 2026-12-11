@@ -1,9 +1,3 @@
--- Escudo Digital - estructura de la base de datos (MariaDB 10.6+ / MySQL 8.0.16+)
--- Se puede importar desde phpMyAdmin o ejecutar con setup.php.
--- No guarda el mensaje ni la URL analizada: solo un hash de la entrada y metadatos.
--- Incluye llaves foráneas con ON DELETE / ON UPDATE y restricciones CHECK.
-
--- Personas con cuenta que analizan contenido y guardan su historial.
 CREATE TABLE IF NOT EXISTS usuarios (
     id            INT UNSIGNED AUTO_INCREMENT,
     nombre        VARCHAR(100) NOT NULL,
