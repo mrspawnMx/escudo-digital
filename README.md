@@ -5,7 +5,7 @@ Aplicación web que analiza mensajes y enlaces sospechosos antes de que la perso
 Proyecto integrador de **Ingeniería de Software II** y **Bases de Datos** · Universidad Cuauhtémoc, Campus Guadalajara · Ingeniería en Sistemas Computacionales, grupo Sistemas.
 
 - **Sitio publicado:** https://escudodigital.gamer.free/
-- **Repositorio:** _agregar aquí el enlace público de este repositorio_
+- **Repositorio:** https://github.com/mrspawnMx/escudo-digital
 
 ## Integrantes
 
