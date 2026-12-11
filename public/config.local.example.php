@@ -1,6 +1,5 @@
 <?php
-// Copia este archivo como config.local.php y llena los datos del hosting.
-// En GitHub Actions este archivo se genera solo a partir de los secretos del repositorio.
+
 return [
     'APP_ENV'     => 'production',
     'DB_HOST'     => 'sqlXXX.infinityfree.com',
