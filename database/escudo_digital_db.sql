@@ -1,16 +1,3 @@
--- ============================================================================
--- Escudo Digital · Proyecto Integrador de Base de Datos
--- Script completo: estructura (DDL), datos de prueba (DML), vistas y consultas.
--- SGBD: MariaDB 10.6 o superior (probado en MariaDB 10.11). Juego de caracteres utf8mb4.
---
--- Uso en un servidor propio:  mariadb -u root -p < escudo_digital_db.sql
--- Uso en phpMyAdmin (InfinityFree): selecciona tu base (if0_..._escudo), comenta las
--- dos líneas de CREATE DATABASE / USE de abajo e importa el archivo.
---
--- ATENCIÓN: el bloque 1 borra y vuelve a crear las tablas. Úsalo en una base nueva
--- o en la de pruebas; no en una que tenga información que quieras conservar.
--- ============================================================================
-
 CREATE DATABASE IF NOT EXISTS escudo_digital_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE escudo_digital_db;
 
