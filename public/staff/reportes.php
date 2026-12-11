@@ -1,6 +1,5 @@
 <?php
 // Reportes del negocio para el centro de control.
-// Cada consulta es una de las del catálogo SQL del proyecto (ver database/escudo_digital_db.sql).
 require_once __DIR__ . '/../functions.php';
 require_tech();
 
