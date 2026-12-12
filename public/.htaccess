@@ -16,12 +16,12 @@ DirectoryIndex index.php
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
     Header set Referrer-Policy "same-origin"
-</IfModule>
+#</IfModule>
 
 
      # RewriteEngine On
-     RewriteCond %{HTTPS} off
-     RewriteCond %{HTTP:X-Forwarded-Proto} !https
-     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+     #RewriteCond %{HTTPS} off
+     #RewriteCond %{HTTP:X-Forwarded-Proto} !https
+     #RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
      # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
- </IfModule>
+ #</IfModule>
